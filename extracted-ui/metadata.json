@@ -1,0 +1,5 @@
+{
+  "name": "BlockBet Pool",
+  "description": "A decentralized, stateful betting pool on Bitcoin SV using Merkle trees for efficient state management.",
+  "requestFramePermissions": []
+}

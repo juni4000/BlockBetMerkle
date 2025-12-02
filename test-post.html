@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Test POST API</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #4285f4;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+    #response {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f5f5f5;
+      border-radius: 4px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test POST API</h1>
+  
+  <form id="apiForm">
+    <div class="form-group">
+      <label for="chatId">chat_id:</label>
+      <input type="text" id="chatId" name="chat_id" value="123456" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="messageCount">message_count:</label>
+      <input type="number" id="messageCount" name="message_count" value="10">
+    </div>
+    
+    <div class="form-group">
+      <label for="messageLeft">message_left:</label>
+      <input type="number" id="messageLeft" name="message_left" value="10">
+    </div>
+    
+    <div class="form-group">
+      <label for="name">name:</label>
+      <input type="text" id="name" name="name" value="TestUser">
+    </div>
+    
+    <div class="form-group">
+      <label for="phone">phone:</label>
+      <input type="text" id="phone" name="phone" value="+7123456789">
+    </div>
+    
+    <div class="form-group">
+      <label for="email">email:</label>
+      <input type="email" id="email" name="email" value="test@example.com">
+    </div>
+    
+    <div class="form-group">
+      <label for="nameReceived">имя_получено:</label>
+      <select id="nameReceived" name="имя_получено">
+        <option value="true" selected>true</option>
+        <option value="false">false</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="contactsReceived">контакты_получены:</label>
+      <select id="contactsReceived" name="контакты_получены">
+        <option value="true" selected>true</option>
+        <option value="false">false</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="dialogCompleted">диалог_завершён:</label>
+      <select id="dialogCompleted" name="диалог_завершён">
+        <option value="true">true</option>
+        <option value="false" selected>false</option>
+      </select>
+    </div>
+    
+    <button type="submit">Submit</button>
+  </form>
+  
+  <div id="response"></div>
+  
+  <script>
+    document.getElementById('apiForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const jsonData = {};
+      
+      formData.forEach((value, key) => {
+        if (key === 'имя_получено' || key === 'контакты_получены' || key === 'диалог_завершён') {
+          jsonData[key] = value === 'true';
+        } else if (key === 'message_count' || key === 'message_left') {
+          jsonData[key] = parseInt(value);
+        } else {
+          jsonData[key] = value;
+        }
+      });
+      
+      const responseDiv = document.getElementById('response');
+      responseDiv.innerHTML = 'Sending request...';
+      
+      fetch('https://script.google.com/macros/s/AKfycby6qySY7TltvmCVZ9Sc68_8CGbvgX2cOycWbQEphtuCbTXKBY-JzJpIia4z8ObrXwQhdg/exec', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(jsonData)
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return response.text();
+      })
+      .then(data => {
+        try {
+          const jsonResponse = JSON.parse(data);
+          responseDiv.innerHTML = 'Response:\n' + JSON.stringify(jsonResponse, null, 2);
+        } catch (e) {
+          responseDiv.innerHTML = 'Raw Response:\n' + data;
+        }
+      })
+      .catch(error => {
+        responseDiv.innerHTML = 'Error:\n' + error.message;
+        console.error('Error:', error);
+      });
+    });
+  </script>
+</body>
+</html> 

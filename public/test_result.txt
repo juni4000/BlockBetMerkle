@@ -1,0 +1,4 @@
+{
+  "updateBetFormDisplays": false,
+  "updateBetFormDisplaysAsGlobal": true
+}

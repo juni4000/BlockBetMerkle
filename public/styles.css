@@ -1,0 +1,218 @@
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(3px);
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    transform: translateY(0);
+    transition: transform 0.3s ease;
+    animation: modal-appear 0.3s ease-out;
+}
+
+@keyframes modal-appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-close {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    transition: all 0.15s ease;
+}
+
+.modal-close:hover {
+    background-color: #f3f4f6;
+    transform: rotate(90deg);
+}
+
+/* Range slider styling */
+input[type=range] {
+    height: 6px;
+    -webkit-appearance: none;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+input[type=range]:focus {
+    outline: none;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #10b981;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+input[type=range]::-webkit-slider-thumb:hover {
+    background: #059669;
+    transform: scale(1.1);
+}
+
+/* Active bet card styling */
+.bet-card {
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.bet-card.win {
+    border-left: 4px solid #10b981;
+}
+
+.bet-card.loss {
+    border-left: 4px solid #ef4444;
+}
+
+/* Transaction status styling */
+.tx-status {
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.tx-status.success {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.tx-status.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Loading spinner */
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Bet history grid styling */
+#betHistoryGrid {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+#betHistoryGrid th, #betHistoryGrid td {
+    border: 1px solid #e5e7eb;
+}
+
+#betHistoryGrid th:first-child, #betHistoryGrid td:first-child {
+    position: sticky;
+    left: 0;
+    background-color: #f9fafb;
+    z-index: 10;
+    box-shadow: 2px 0 5px -2px rgba(0, 0, 0, 0.1);
+}
+
+.compute-bet-btn {
+    transition: all 0.2s;
+}
+
+.compute-bet-btn:hover {
+    background-color: #f59e0b;
+}
+
+.add-bet-btn {
+    transition: all 0.2s;
+}
+
+.add-bet-btn:hover {
+    background-color: #e5e7eb;
+}
+
+/* Depositor grid styling */
+#depositorGrid {
+    width: 100%;
+}
+
+.withdraw-btn {
+    transition: all 0.2s;
+}
+
+.withdraw-btn:hover {
+    text-decoration: underline;
+}
+
+/* Win/Loss styling */
+.bg-green-100 {
+    position: relative;
+    overflow: hidden;
+}
+
+.bg-green-100::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 12px 12px 0;
+    border-color: transparent #10b981 transparent transparent;
+}
+
+.bg-red-100 {
+    position: relative;
+    overflow: hidden;
+}
+
+.bg-red-100::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 12px 12px 0;
+    border-color: transparent #ef4444 transparent transparent;
+} 

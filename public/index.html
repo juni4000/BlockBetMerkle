@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockBet Pool Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">BlockBet Pool Interface</h1>
+            <p class="text-gray-600">Manage your bets and deposits on the Bitcoin SV blockchain</p>
+        </header>
+
+        <!-- Demo Wallets Information -->
+        <div class="bg-blue-50 p-4 rounded-lg shadow-sm mb-6">
+            <!-- Wallet Selector -->
+            <div class="mb-4 flex items-center space-x-3">
+                <label for="walletSelector" class="text-sm font-medium text-blue-800">Active Wallet:</label>
+                <select id="walletSelector" class="p-2 border rounded bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="user1">Demo User&nbsp;1</option>
+                    <option value="user2">Demo User&nbsp;2</option>
+                    <option value="user3">Demo User&nbsp;3</option>
+                    <option value="yours">Yours&nbsp;Wallet&nbsp;Extension</option>
+                </select>
+            </div>
+            <h2 class="text-lg font-semibold text-blue-800 mb-2">Demo Wallets</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-3 rounded border border-blue-100">
+                    <div class="font-medium text-blue-700">Owner Wallet</div>
+                    <div class="flex justify-between text-sm mt-1">
+                        <span class="text-gray-600">Confirmed:</span>
+                        <span id="ownerConfirmed" class="font-mono">Loading...</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600">Unconfirmed:</span>
+                        <span id="ownerUnconfirmed" class="font-mono">Loading...</span>
+                    </div>
+                </div>
+                <div class="bg-white p-3 rounded border border-blue-100">
+                    <div class="font-medium text-blue-700">User Wallet</div>
+                    <div class="flex justify-between text-sm mt-1">
+                        <span class="text-gray-600">Confirmed:</span>
+                        <span id="userConfirmed" class="font-mono">Loading...</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600">Unconfirmed:</span>
+                        <span id="userUnconfirmed" class="font-mono">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Contract State -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-semibold mb-4">Contract State</h2>
+                <div id="contractState" class="space-y-2">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Last Block:</span>
+                        <span id="lastBlock" class="font-mono">Loading...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Bank Balance:</span>
+                        <span id="bankBalance" class="font-mono">Loading...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Locked Bank:</span>
+                        <span id="lockedBank" class="font-mono">Loading...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Active Users:</span>
+                        <span id="activeUsers" class="font-mono">Loading...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Total Deposits:</span>
+                        <span id="totalDeposits" class="font-mono">Loading...</span>
+                    </div>
+                </div>
+                <div id="lastBlockUpdates" class="mt-4"></div>
+                
+                <!-- Transaction Status Display -->
+                <div id="transactionStatus" class="mt-4 p-3 hidden border rounded">
+                    <div id="txStatusTitle" class="font-semibold"></div>
+                    <div id="txStatusMessage" class="text-sm"></div>
+                    <div id="txId" class="text-xs font-mono mt-2 truncate"></div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-semibold mb-4">Actions</h2>
+                <div class="space-y-4">
+                    <button id="depositBtn" class="w-full bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600">
+                        Deposit Funds
+                    </button>
+                    <button id="addBetBtn" class="w-full bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600">
+                        Add Bet
+                    </button>
+                    <button id="computeBetBtn" class="w-full bg-yellow-500 text-white py-2 px-4 rounded hover:bg-yellow-600">
+                        Compute Bet
+                    </button>
+                    <button id="withdrawBtn" class="w-full bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600">
+                        Withdraw Funds
+                    </button>
+                    <button id="setLastBlockBtn" class="w-full bg-purple-500 text-white py-2 px-4 rounded hover:bg-purple-600">
+                        Set Last Block
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bet History Grid -->
+        <div class="mt-8 bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4">Bet History Grid</h2>
+            <p class="text-sm text-gray-600 mb-4">Shows your active bets and their status across blocks</p>
+            <div class="overflow-x-auto">
+                <table id="betHistoryGrid" class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Block</th>
+                            <!-- User slot columns will be dynamically generated -->
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="betHistoryBody">
+                        <!-- Bet data will be dynamically populated -->
+                    </tbody>
+                </table>
+                <div id="emptyBetHistory" class="text-center py-4 text-gray-500">No active bets available yet</div>
+            </div>
+        </div>
+
+        <!-- Depositor Grid -->
+        <div class="mt-8 bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4">Depositor Information</h2>
+            <p class="text-sm text-gray-600 mb-4">Shows your active deposits that can be used for betting or withdrawn</p>
+            <div class="overflow-x-auto">
+                <table id="depositorTable" class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Index</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="depositorGrid">
+                        <!-- Depositor data will be dynamically populated -->
+                    </tbody>
+                </table>
+                <div id="emptyDepositorGrid" class="text-center py-4 text-gray-500">No active deposits available yet</div>
+            </div>
+        </div>
+
+        <!-- History Tabs -->
+        <div class="mt-8">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button id="tab-bet-history" class="border-indigo-500 text-indigo-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        Completed Bets
+                    </button>
+                    <button id="tab-deposit-history" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        Deposit History
+                    </button>
+                    <button id="tab-withdrawal-history" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        Withdrawal History
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Completed Bets Tab -->
+            <div id="bet-history-table" class="mt-4">
+                <p class="text-sm text-gray-600 mb-4">History of all your resolved bets, including wins and losses</p>
+                <div id="emptyCompletedBets" class="text-center py-4 text-gray-500" style="display: none;">
+                    No completed bets yet
+                </div>
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Block Number</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Random Number</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Outcome</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payout</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="completedBetsBody" class="bg-white divide-y divide-gray-200">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Deposit History Tab -->
+            <div id="deposit-history-table" class="mt-4" style="display: none;">
+                <p class="text-sm text-gray-600 mb-4">Record of all your deposits into the contract</p>
+                <div id="emptyDepositHistory" class="text-center py-4 text-gray-500" style="display: none;">
+                    No deposit history yet
+                </div>
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Block Number</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="depositHistoryBody" class="bg-white divide-y divide-gray-200">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Withdrawal History Tab -->
+            <div id="withdrawal-history-table" class="mt-4" style="display: none;">
+                <p class="text-sm text-gray-600 mb-4">Record of all your withdrawals from the contract</p>
+                <div id="emptyWithdrawalHistory" class="text-center py-4 text-gray-500" style="display: none;">
+                    No withdrawal history yet
+                </div>
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Block Number</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="withdrawalHistoryBody" class="bg-white divide-y divide-gray-200">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div id="depositModal" class="modal hidden">
+            <div class="modal-content max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Deposit Funds</h3>
+                    <button class="modal-close text-gray-500 hover:text-gray-700">&times;</button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="depositAmount" class="block text-sm font-medium text-gray-700 mb-1">Deposit Amount</label>
+                        <div class="relative mt-1 rounded-md shadow-sm">
+                            <input type="number" id="depositAmount" placeholder="Enter amount" class="w-full p-2 pl-8 border rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                <span class="text-gray-500 sm:text-sm">₿</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Deposited funds can be used for placing bets or withdrawn later.</p>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-blue-800">Information</h3>
+                                <div class="text-xs text-blue-700 mt-1">
+                                    Deposits are indexed and can be used for multiple bets. Your deposit will be stored in the Merkle tree.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="confirmDeposit" class="w-full bg-blue-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150">
+                        Confirm Deposit
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="addBetModal" class="modal hidden">
+            <div class="modal-content max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Add Bet</h3>
+                    <button class="modal-close text-gray-500 hover:text-gray-700">&times;</button>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Bet Amount -->
+                    <div>
+                        <label for="betAmount" class="block text-sm font-medium text-gray-700 mb-1">Amount (satoshis)</label>
+                        <input type="number" id="betAmount" placeholder="Enter bet amount" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    
+                    <!-- Target Block Selection -->
+                    <div>
+                        <label for="targetBlockOffset" class="block text-sm font-medium text-gray-700 mb-1">Target Block</label>
+                        <div class="flex items-center space-x-2">
+                            <input type="range" id="targetBlockOffset" min="1" max="10" value="1" class="w-3/4 accent-green-500">
+                            <div class="text-sm font-medium" id="targetBlockDisplay">Current + 1</div>
+                        </div>
+                        <div class="mt-1 text-xs text-gray-500" id="exactBlockNumber">Target: Block #<span id="exactBlockNumberValue">...</span></div>
+                    </div>
+                    
+                    <!-- Multiplier Selection -->
+                    <div>
+                        <label for="multiplierIndex" class="block text-sm font-medium text-gray-700 mb-1">Multiplier</label>
+                        <div class="mb-2">
+                            <div class="flex justify-between text-sm text-gray-600">
+                                <span>Lower Risk</span>
+                                <span>Higher Risk</span>
+                            </div>
+                            <input type="range" id="multiplierIndex" min="0" max="15" value="0" class="w-full accent-green-500">
+                        </div>
+                        <div class="bg-gray-100 p-3 rounded-lg text-center">
+                            <div class="text-xl font-bold text-green-600" id="multiplierValue">x1.5</div>
+                            <div class="text-xs text-gray-500 mt-1">Win Chance: <span id="winChance">66.7%</span></div>
+                        </div>
+                        <div class="mt-2 bg-blue-50 p-3 rounded-lg border border-blue-100">
+                            <h4 class="text-xs font-medium text-blue-800">How Win Condition Works:</h4>
+                            <p class="text-xs text-blue-700 mt-1">
+                                When your bet is computed, a random number is derived from the target block's Merkle root.
+                                You win if this number is perfectly divisible by your chosen multiplier.
+                            </p>
+                            <p class="text-xs text-blue-700 mt-1">
+                                <span class="font-medium">Higher multiplier</span> = <span class="font-medium">higher payout</span> but <span class="font-medium">lower chance</span> to win
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- User Slot Selection -->
+                    <div>
+                        <label for="userSlotSelect" class="block text-sm font-medium text-gray-700 mb-1">User Slot (Optional)</label>
+                        <select id="userSlotSelect" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Auto-select slot</option>
+                            <!-- Slots will be dynamically populated -->
+                        </select>
+                    </div>
+                    
+                    <!-- Confirm Button -->
+                    <button id="confirmAddBet" class="w-full bg-green-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition duration-150">
+                        Place Bet
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="computeBetModal" class="modal hidden">
+            <div class="modal-content max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Compute Bet</h3>
+                    <button class="modal-close text-gray-500 hover:text-gray-700">&times;</button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="userIndex" class="block text-sm font-medium text-gray-700 mb-1">Select Bet to Compute</label>
+                        <input type="number" id="userIndex" placeholder="User index" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="text-xs text-gray-500 mt-1">Computing a bet will determine the outcome based on the target block's hash.</p>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 mt-2">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-blue-800">Win Condition</h3>
+                                <div class="text-xs text-blue-700 mt-1">
+                                    The random number is derived from the target block's Merkle root hash.
+                                    You win if this random number is perfectly divisible by your chosen multiplier.
+                                    For example, with a multiplier of 5, you win if the random number is 5, 10, 15, etc.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 mt-2">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-yellow-800">Important Notice</h3>
+                                <div class="text-xs text-yellow-700 mt-1">
+                                    The target block must be mined before computing. If the target block hasn't been mined yet, this will fail.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="confirmComputeBet" class="w-full bg-yellow-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 transition duration-150">
+                        Compute Bet Outcome
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="withdrawModal" class="modal hidden">
+            <div class="modal-content max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Withdraw Funds</h3>
+                    <button class="modal-close text-gray-500 hover:text-gray-700">&times;</button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="depositIndex" class="block text-sm font-medium text-gray-700 mb-1">Deposit Index</label>
+                        <input type="number" id="depositIndex" placeholder="Enter deposit index" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="text-xs text-gray-500 mt-1">Enter the index of the deposit you want to withdraw.</p>
+                    </div>
+                    
+                    <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-red-800">Important Notice</h3>
+                                <div class="text-xs text-red-700 mt-1">
+                                    Withdrawing a deposit will remove it from the contract. The funds will be returned to the address that made the deposit.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="confirmWithdraw" class="w-full bg-red-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition duration-150">
+                        Confirm Withdraw
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="setLastBlockModal" class="modal hidden">
+            <div class="modal-content max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Set Last Block</h3>
+                    <button class="modal-close text-gray-500 hover:text-gray-700">&times;</button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="newBlockHeight" class="block text-sm font-medium text-gray-700 mb-1">Block Height</label>
+                        <input type="number" id="newBlockHeight" placeholder="Loading latest block..." class="w-full p-2 border rounded focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <p class="text-xs text-gray-500 mt-1">Set the last block height in the contract. The latest block will be auto-filled.</p>
+                    </div>
+                    
+                    <div class="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-purple-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-purple-800">Admin Function</h3>
+                                <div class="text-xs text-purple-700 mt-1">
+                                    This is an admin function. Setting the last block will update the contract state and may enable bet computations.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="confirmSetLastBlock" class="w-full bg-purple-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition duration-150">
+                        Update Block Height
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="https://unpkg.com/bsv@1.5.6/bsv.min.js"></script>
+    <script type="module" src="yours-helper.js"></script>
+</body>
+</html> 
